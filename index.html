@@ -5,79 +5,397 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>מדריך ציוד טכני</title>
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-        body { background: #f1f5f9; color: #1e293b; padding-bottom: 80px; }
-        header { background: #0f172a; color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .title-group { display: flex; align-items: center; gap: 8px; }
-        h1 { font-size: 1.15rem; }
-        .lock-btn { background: rgba(255,255,255,0.12); border: none; color: #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
-        .lock-btn.active { background: #166534; color: #fff; }
-        .add-btn { background: #2563eb; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; cursor: pointer; display: none; }
-        body.admin .add-btn { display: inline-block; }
-        .search-wrap { position: relative; }
-        .search-wrap input { width: 100%; padding: 13px 40px 13px 38px; border-radius: 12px; border: 2px solid #334155; background: #1e293b; color: #fff; font-size: 1.05rem; outline: none; }
-        .search-wrap input:focus { border-color: #2563eb; }
-        .s-icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-        .c-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: #475569; border: none; color: #fff; width: 25px; height: 25px; border-radius: 50%; cursor: pointer; display: none; }
-        .cats { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; }
-        .cat-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 600; font-size: 0.88rem; white-space: nowrap; cursor: pointer; }
-        .cat-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-        .stats { padding: 10px 16px 0; font-size: 0.82rem; color: #64748b; display: flex; justify-content: space-between; }
-        .list { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
-        .card { background: #fff; border-radius: 14px; padding: 15px; border: 1px solid #e2e8f0; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
-        .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
-        .eq-name { font-size: 1.2rem; font-weight: 800; color: #2563eb; }
-        .eq-tag { font-size: 0.85rem; background: #eff6ff; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-family: monospace; font-weight: 700; direction: ltr; }
-        .scada { background: #f8fafc; border: 1px solid #cbd5e1; border-right: 4px solid #2563eb; border-radius: 8px; padding: 9px 12px; margin-bottom: 10px; }
-        .scada-lbl { font-size: 0.75rem; color: #64748b; font-weight: 600; margin-bottom: 2px; }
-        .scada-val { font-size: 1.05rem; font-weight: 800; direction: ltr; text-align: right; font-family: monospace; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .cell { background: #f8fafc; padding: 8px 10px; border-radius: 8px; }
-        .cell span { display: block; font-size: 0.75rem; color: #64748b; }
-        .cell strong { font-size: 0.95rem; }
-        .photo-box { margin-top: 10px; }
-        .photo-box img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; cursor: pointer; }
-        .admin-row { display: none; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
-        body.admin .admin-row { display: flex; }
-        .btn-e, .btn-d { flex: 1; padding: 8px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        .btn-e { background: #e2e8f0; color: #1e293b; }
-        .btn-d { background: #fee2e2; color: #dc2626; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center; flex-direction: column; padding: 16px; }
-        .modal img { max-width: 100%; max-height: 80vh; border-radius: 8px; }
-        .modal button { margin-top: 14px; padding: 10px 24px; background: #334155; color: #fff; border: none; border-radius: 8px; font-size: 1rem; }
-        .sheet-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 900; align-items: flex-end; }
-        .sheet { background: #fff; width: 100%; border-radius: 20px 20px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
-        .fg { margin-bottom: 12px; }
-        .fg label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
-        .fg input, .fg select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
-        .f-btns { display: flex; gap: 10px; margin-top: 16px; }
-        .b-save { flex: 1; background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 1rem; }
-        .b-canc { background: #e2e8f0; border: none; padding: 12px 18px; border-radius: 8px; font-size: 1rem; }
-        .msg { text-align: center; padding: 40px 20px; color: #64748b; }
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .admin-toggle {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .admin-toggle.unlocked {
+            background: #166534;
+            color: #dcfce7;
+        }
+        .add-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+        }
+        body.is-admin .add-btn {
+            display: inline-block;
+        }
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 13px 42px 13px 40px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: #1e293b;
+            color: white;
+            outline: none;
+        }
+        .search-box input:focus {
+            border-color: var(--accent);
+        }
+        .search-box input::placeholder {
+            color: #94a3b8;
+            font-weight: normal;
+            font-size: 0.95rem;
+        }
+        .search-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+        .clear-btn {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #475569;
+            border: none;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: none;
+        }
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 16px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+        .cat-btn {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .cat-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .stats {
+            padding: 10px 16px 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        .container {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .main-id {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .eq-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .eq-tag {
+            font-size: 0.85rem;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: 700;
+            direction: ltr;
+        }
+        .scada-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-right: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .scada-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+        .scada-path {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary);
+            direction: ltr;
+            text-align: right;
+            font-family: monospace;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .info-cell {
+            background: #f8fafc;
+            padding: 8px 10px;
+            border-radius: 8px;
+        }
+        .info-cell span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+        .info-cell strong {
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+        .photo-wrap {
+            margin-top: 8px;
+        }
+        .card-img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+        .admin-actions {
+            display: none;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+        body.is-admin .admin-actions {
+            display: flex;
+        }
+        .btn-edit, .btn-del {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-edit { background: #e2e8f0; color: var(--text); }
+        .btn-del { background: #fee2e2; color: var(--danger); }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.92);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 16px;
+        }
+        .modal img {
+            max-width: 100%;
+            max-height: 82vh;
+            border-radius: 8px;
+        }
+        .modal-close {
+            color: white;
+            font-size: 1rem;
+            margin-top: 14px;
+            background: #334155;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        .form-modal {
+            display: none;
+            position: fixed;
+            z-index: 900;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            align-items: flex-end;
+        }
+        .form-sheet {
+            background: white;
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .btn-save {
+            flex: 1;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .btn-cancel {
+            background: #e2e8f0;
+            color: var(--text);
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="top-bar">
-        <div class="title-group">
+    <div class="header-top">
+        <div class="title-wrap">
             <h1>מדריך ציוד טכני</h1>
-            <button class="lock-btn" id="lockBtn">🔒</button>
+            <button class="admin-toggle" id="adminBtn" onclick="toggleAdmin()">🔒</button>
         </div>
-        <button class="add-btn" id="openAddBtn">+ הוסף ציוד</button>
+        <button class="add-btn" onclick="openForm()">+ הוסף ציוד</button>
     </div>
-    <div class="search-wrap">
-        <span class="s-icon">🔍</span>
-        <input type="text" id="searchInp" placeholder="חפש מספר (091), תג, מיכל או מיקום..." autocomplete="off">
-        <button class="c-btn" id="clearBtn">✕</button>
+    <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="חפש מספר (091), תג, מיכל או מיקום..." autocomplete="off">
+        <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
     </div>
 </header>
 
-<div class="cats" id="catsBar">
+<div class="categories">
     <button class="cat-btn active" data-cat="all">הכל</button>
     <button class="cat-btn" data-cat="משאבה">משאבות</button>
     <button class="cat-btn" data-cat="שסתום">שסתומים</button>
@@ -86,24 +404,24 @@
 </div>
 
 <div class="stats">
-    <span id="countTxt">טוען...</span>
-    <span id="statusTxt"></span>
+    <span id="resultsCount">טוען נתונים...</span>
+    <span id="syncStatus"></span>
 </div>
 
-<div class="list" id="cardsList">
-    <div class="msg">מתחבר למאגר הנתונים...</div>
+<div class="container" id="cardsContainer">
+    <div class="empty-state">מתחבר למאגר הנתונים...</div>
 </div>
 
-<div class="modal" id="imgModal">
-    <img id="fullImg" src="" alt="">
-    <button id="closeImgBtn">סגור תמונה</button>
+<div class="modal" id="imgModal" onclick="closeImgModal()">
+    <img id="fullImg" src="" alt="תמונה">
+    <button class="modal-close">סגור תמונה</button>
 </div>
 
-<div class="sheet-bg" id="formModal">
-    <div class="sheet">
-        <h2 id="formHeader" style="margin-bottom:14px; font-size:1.15rem;">הוספת ציוד חדש</h2>
+<div class="form-modal" id="formModal">
+    <div class="form-sheet">
+        <h2 id="formTitle" style="margin-bottom: 14px; font-size: 1.15rem;">הוספת ציוד חדש</h2>
         <input type="hidden" id="editId">
-        <div class="fg">
+        <div class="form-group">
             <label>סוג ציוד *</label>
             <select id="fType">
                 <option value="משאבה">משאבה</option>
@@ -112,64 +430,338 @@
                 <option value="מפוח">מפוח</option>
             </select>
         </div>
-        <div class="fg">
+        <div class="form-group">
             <label>מספר קצר (לדוגמה: 091) *</label>
-            <input type="text" id="fNum" placeholder="091">
+            <input type="text" id="fNumber" placeholder="091">
         </div>
-        <div class="fg">
+        <div class="form-group">
             <label>תג מלא במחשב (לדוגמה: MP 026.091)</label>
-            <input type="text" id="fTag" dir="ltr" placeholder="MP 026.091">
+            <input type="text" id="fTag" placeholder="MP 026.091" dir="ltr">
         </div>
-        <div class="fg">
-            <label>איפה לחפש במחשב (SCADA)</label>
-            <input type="text" id="fScada" dir="ltr" placeholder="APPROACH -> DISC F.">
+        <div class="form-group">
+            <label>איפה לחפש במחשב (מסלול SCADA)</label>
+            <input type="text" id="fScada" list="scadaSuggestions" placeholder="APPROACH -> DISC F." dir="ltr">
+            <datalist id="scadaSuggestions"></datalist>
         </div>
-        <div class="fg">
-            <label>מיקום בשטח</label>
-            <input type="text" id="fLoc" placeholder="רכבת מיכלים">
+        <div class="form-group">
+            <label>מיקום בשטח (איפה נמצא פיזית)</label>
+            <input type="text" id="fLocation" list="locSuggestions" placeholder="רכבת מיכלים">
+            <datalist id="locSuggestions"></datalist>
         </div>
-        <div class="fg">
+        <div class="form-group">
             <label>שם מיכל / מערכת</label>
             <input type="text" id="fTank" placeholder="Super clear">
         </div>
-        <div class="fg">
+        <div class="form-group">
             <label>תמונה (אופציונלי)</label>
             <input type="file" id="fPhoto" accept="image/*">
-            <div id="photoNote" style="font-size:0.78rem; color:#64748b; margin-top:4px;"></div>
+            <div id="currentPhotoNote" style="font-size: 0.78rem; color: #64748b; margin-top: 4px;"></div>
         </div>
-        <div class="f-btns">
-            <button class="b-save" id="saveBtn">שמור</button>
-            <button class="b-canc" id="cancelBtn">ביטול</button>
+        <div class="form-actions">
+            <button class="btn-save" id="saveBtn" onclick="saveItem()">שמור</button>
+            <button class="btn-cancel" onclick="closeForm()">ביטול</button>
         </div>
     </div>
 </div>
 
 <script>
-window.addEventListener('DOMContentLoaded', function() {
-    var SB_URL = 'https://supabase.co';
-    var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtbG1tYXh1ZG5mbHdzZ216bHpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTU1MjksImV4cCI6MjExMjU5MTUyOX0.iw1mZ6zM-qkCPQtzCRTEtpGjjSu6urTDpNTo5fNcXEI';
-    var PIN = '3301';
+    const SUPABASE_URL = 'https://bmlmmaxudnflwsgmzlzl.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtbG1tYXh1ZG5mbHdzZ216bHpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTU1MjksImV4cCI6MjExMjU5MTUyOX0.iw1mZ6zM-qkCPQtzCRTEtpGjjSu6urTDpNTo5fNcXEI';
+    const ADMIN_PIN = '3301';
 
-    var client = window.supabase.createClient(SB_URL, SB_KEY);
-    var items = [];
-    var curCat = 'all';
-    var query = '';
-    var savedPhoto = '';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    function updateAdminUI() {
-        var unlocked = localStorage.getItem('eq_admin') === '1';
-        var btn = document.getElementById('lockBtn');
-        if (unlocked) {
-            document.body.classList.add('admin');
-            btn.classList.add('active');
-            btn.textContent = '🔓 עריכה';
+    let allItems = [];
+    let currentCat = 'all';
+    let searchQuery = '';
+    let existingPhoto = '';
+
+    function checkAdminState() {
+        const isAdmin = localStorage.getItem('eq_admin_unlocked') === 'true';
+        const btn = document.getElementById('adminBtn');
+        if (isAdmin) {
+            document.body.classList.add('is-admin');
+            btn.classList.add('unlocked');
+            btn.textContent = '🔓 מצב עריכה';
         } else {
-            document.body.classList.remove('admin');
-            btn.classList.remove('active');
+            document.body.classList.remove('is-admin');
+            btn.classList.remove('unlocked');
             btn.textContent = '🔒';
         }
     }
 
-    document.getElementById('lockBtn').onclick = function() {
-        if (localStorage.getItem('eq_admin') === '1') {
+    function toggleAdmin() {
+        const isAdmin = localStorage.getItem('eq_admin_unlocked') === 'true';
+        if (isAdmin) {
             if (confirm('לצאת ממצב עריכה?')) {
+                localStorage.removeItem('eq_admin_unlocked');
+                checkAdminState();
+            }
+        } else {
+            const pin = prompt('הכנס קוד גישה לעריכה:');
+            if (pin === ADMIN_PIN) {
+                localStorage.setItem('eq_admin_unlocked', 'true');
+                checkAdminState();
+            } else if (pin !== null) {
+                alert('קוד שגוי');
+            }
+        }
+    }
+
+    async function loadData() {
+        document.getElementById('syncStatus').textContent = 'מסנכרן...';
+        const { data, error } = await db
+            .from('equipment')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error(error);
+            document.getElementById('cardsContainer').innerHTML = '<div class="empty-state">שגיאה בטעינת נתונים: ' + error.message + '</div>';
+            document.getElementById('syncStatus').textContent = 'שגיאה';
+            return;
+        }
+
+        allItems = data || [];
+        document.getElementById('syncStatus').textContent = 'מעודכן ✓';
+        updateSuggestions();
+        renderCards();
+    }
+
+    function updateSuggestions() {
+        const scadas = [...new Set(allItems.map(i => i.scada_path).filter(Boolean))];
+        const locs = [...new Set(allItems.map(i => i.location).filter(Boolean))];
+
+        document.getElementById('scadaSuggestions').innerHTML = scadas.map(s => '<option value="' + s + '">').join('');
+        document.getElementById('locSuggestions').innerHTML = locs.map(l => '<option value="' + l + '">').join('');
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderCards() {
+        const q = searchQuery.trim().toLowerCase();
+        const container = document.getElementById('cardsContainer');
+
+        const filtered = allItems.filter(item => {
+            const matchCat = currentCat === 'all' || item.type === currentCat;
+            if (!matchCat) return false;
+            if (!q) return true;
+
+            return (item.number && item.number.toLowerCase().includes(q)) ||
+                   (item.tag && item.tag.toLowerCase().includes(q)) ||
+                   (item.type && item.type.toLowerCase().includes(q)) ||
+                   (item.location && item.location.toLowerCase().includes(q)) ||
+                   (item.tank_name && item.tank_name.toLowerCase().includes(q)) ||
+                   (item.scada_path && item.scada_path.toLowerCase().includes(q));
+        }).sort((a, b) => {
+            if (!q) return 0;
+            const aExact = (a.number || '').toLowerCase() === q;
+            const bExact = (b.number || '').toLowerCase() === q;
+            if (aExact && !bExact) return -1;
+            if (!aExact && bExact) return 1;
+            return 0;
+        });
+
+        document.getElementById('resultsCount').textContent = 'מציג ' + filtered.length + ' פריטים';
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div class="empty-state">' + (allItems.length === 0 ? 'המאגר עדיין ריק. לחץ על 🔒 למעלה כדי להוסיף ציוד ראשון.' : 'לא נמצאו תוצאות עבור "' + escapeHtml(searchQuery) + '"') + '</div>';
+            return;
+        }
+
+        container.innerHTML = filtered.map(item => `
+            <div class="card">
+                <div class="card-top">
+                    <div class="main-id">
+                        <span class="eq-title">${escapeHtml(item.type)} ${escapeHtml(item.number)}</span>
+                        ${item.tag ? `<span class="eq-tag">${escapeHtml(item.tag)}</span>` : ''}
+                    </div>
+                </div>
+                ${item.scada_path ? `
+                <div class="scada-box">
+                    <div class="scada-label">איפה לחפש במחשב (SCADA):</div>
+                    <div class="scada-path">${escapeHtml(item.scada_path)}</div>
+                </div>` : ''}
+                <div class="info-grid">
+                    <div class="info-cell">
+                        <span>מיקום בשטח:</span>
+                        <strong>${escapeHtml(item.location) || '-'}</strong>
+                    </div>
+                    <div class="info-cell">
+                        <span>שם מיכל / מערכת:</span>
+                        <strong dir="auto">${escapeHtml(item.tank_name) || '-'}</strong>
+                    </div>
+                </div>
+                ${item.photo ? `
+                <div class="photo-wrap">
+                    <img src="${item.photo}" class="card-img" onclick="openImgModal(this.src)" alt="${escapeHtml(item.type)} ${escapeHtml(item.number)}" loading="lazy">
+                </div>` : ''}
+                <div class="admin-actions">
+                    <button class="btn-edit" onclick="editItem(${item.id})">✏️ ערוך</button>
+                    <button class="btn-del" onclick="deleteItem(${item.id})">🗑️ מחק</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        document.getElementById('clearBtn').style.display = searchQuery ? 'block' : 'none';
+        renderCards();
+    });
+
+    function clearSearch() {
+        const inp = document.getElementById('searchInput');
+        inp.value = '';
+        searchQuery = '';
+        document.getElementById('clearBtn').style.display = 'none';
+        renderCards();
+        inp.focus();
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCat = btn.dataset.cat;
+            renderCards();
+        });
+    });
+
+    function openImgModal(src) {
+        document.getElementById('fullImg').src = src;
+        document.getElementById('imgModal').style.display = 'flex';
+    }
+
+    function closeImgModal() {
+        document.getElementById('imgModal').style.display = 'none';
+    }
+
+    function openForm() {
+        document.getElementById('formTitle').textContent = 'הוספת ציוד חדש';
+        document.getElementById('editId').value = '';
+        document.getElementById('fType').value = 'משאבה';
+        document.getElementById('fNumber').value = '';
+        document.getElementById('fTag').value = '';
+        document.getElementById('fScada').value = '';
+        document.getElementById('fLocation').value = '';
+        document.getElementById('fTank').value = '';
+        document.getElementById('fPhoto').value = '';
+        document.getElementById('currentPhotoNote').textContent = '';
+        existingPhoto = '';
+        document.getElementById('formModal').style.display = 'flex';
+    }
+
+    function editItem(id) {
+        const item = allItems.find(i => i.id === id);
+        if (!item) return;
+
+        document.getElementById('formTitle').textContent = 'עריכת ' + item.type + ' ' + item.number;
+        document.getElementById('editId').value = item.id;
+        document.getElementById('fType').value = item.type;
+        document.getElementById('fNumber').value = item.number;
+        document.getElementById('fTag').value = item.tag || '';
+        document.getElementById('fScada').value = item.scada_path || '';
+        document.getElementById('fLocation').value = item.location || '';
+        document.getElementById('fTank').value = item.tank_name || '';
+        document.getElementById('fPhoto').value = '';
+        existingPhoto = item.photo || '';
+        document.getElementById('currentPhotoNote').textContent = existingPhoto ? 'קיימת תמונה שמורה (בחר קובץ חדש רק אם ברצונך להחליף)' : '';
+        document.getElementById('formModal').style.display = 'flex';
+    }
+
+    function closeForm() {
+        document.getElementById('formModal').style.display = 'none';
+    }
+
+    function compressImage(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function saveItem() {
+        const id = document.getElementById('editId').value;
+        const type = document.getElementById('fType').value;
+        const number = document.getElementById('fNumber').value.trim();
+        const tag = document.getElementById('fTag').value.trim();
+        const scada_path = document.getElementById('fScada').value.trim();
+        const location = document.getElementById('fLocation').value.trim();
+        const tank_name = document.getElementById('fTank').value.trim();
+        const fileInput = document.getElementById('fPhoto');
+
+        if (!number) {
+            alert('חובה להזין מספר ציוד');
+            return;
+        }
+
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'שומר...';
+
+        let photoData = existingPhoto;
+        if (fileInput.files && fileInput.files[0]) {
+            photoData = await compressImage(fileInput.files[0]);
+        }
+
+        const payload = { type, number, tag, scada_path, location, tank_name, photo: photoData };
+
+        let result;
+        if (id) {
+            result = await db.from('equipment').update(payload).eq('id', Number(id));
+        } else {
+            result = await db.from('equipment').insert([payload]);
+        }
+
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'שמור';
+
+        if (result.error) {
+            alert('שגיאה בשמירה: ' + result.error.message);
+            return;
+        }
+
+        closeForm();
+        loadData();
+    }
+
+    async function deleteItem(id) {
+        const item = allItems.find(i => i.id === id);
+        const label = item ? (item.type + ' ' + item.number) : 'פריט זה';
+        if (!confirm('למחוק לצמיתות את ' + label + '?')) return;
+        const { error } = await db.from('equipment').delete().eq('id', id);
+        if (error) {
+            alert('שגיאה במחיקה');
+            return;
+        }
+        loadData();
+    }
+
+    checkAdminState();
+    loadData();
+</script>
+
+</body>
+</html>
