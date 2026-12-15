@@ -408,6 +408,12 @@
     <button class="cat-btn" data-cat="שסתום">שסתומים</button>
     <button class="cat-btn" data-cat="מנוע">מנועים</button>
     <button class="cat-btn" data-cat="מפוח">מפוחים</button>
+    <button class="cat-btn" data-cat="מד גובה">מדי גובה</button>
+<button class="cat-btn" data-cat="מד זרימה">מדי זרימה</button>
+<button class="cat-btn" data-cat="מד לחץ">מדי לחץ</button>
+<button class="cat-btn" data-cat="מערבל">מערבלים</button>
+<button class="cat-btn" data-cat="other">אחר</button>
+
 </div>
 
 <div class="stats">
@@ -430,17 +436,29 @@
         <input type="hidden" id="editId">
         <div class="form-group">
             <label>סוג ציוד *</label>
-            <select id="fType">
+            <select id="fType" onchange="toggleCustomType()">
+                
                 <option value="משאבה">משאבה</option>
                 <option value="שסתום">שסתום</option>
                 <option value="מנוע">מנוע</option>
                 <option value="מפוח">מפוח</option>
+                <option value="מד גובה">מד גובה</option>
+<option value="מד זרימה">מד זרימה</option>
+<option value="מד לחץ">מד לחץ</option>
+<option value="מערבל">מערבל</option>
+<option value="custom">אחר (הזנה ידנית)</option>
+                
             </select>
+            <input type="text" id="fCustomType" placeholder="הזן סוג ציוד ידנית..." style="display:none; margin-top:8px;">
+            
         </div>
         <div class="form-group">
             <label>מספר קצר (לדוגמה: 091) *</label>
             <input type="text" id="fNumber" placeholder="091">
+            
+
         </div>
+        
         <div class="form-group">
             <label>תג מלא במחשב (לדוגמה: MP 026.091)</label>
             <input type="text" id="fTag" placeholder="MP 026.091" dir="ltr">
@@ -551,13 +569,19 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
     }
-
+const STANDARD_TYPES = ['משאבה', 'שסתום', 'מנוע', 'מפוח', 'מד גובה', 'מד זרימה', 'מד לחץ', 'מערבל'];
+function toggleCustomType() {
+  const isCustom = document.getElementById('fType').value === 'custom';
+  document.getElementById('fCustomType').style.display = isCustom ? 'block' : 'none';
+    }
+    
     function renderCards() {
         const q = searchQuery.trim().toLowerCase();
         const container = document.getElementById('cardsContainer');
 
         const filtered = allItems.filter(item => {
-            const matchCat = currentCat === 'all' || item.type === currentCat;
+        const matchCat = currentCat === 'all' || (currentCat === 'other' ? !STANDARD_TYPES.includes(item.type) : item.type === currentCat);
+            
             if (!matchCat) return false;
             if (!q) return true;
 
@@ -655,6 +679,9 @@
         document.getElementById('formTitle').textContent = 'הוספת ציוד חדש';
         document.getElementById('editId').value = '';
         document.getElementById('fType').value = 'משאבה';
+        document.getElementById('fCustomType').value = '';
+toggleCustomType();
+        
         document.getElementById('fNumber').value = '';
         document.getElementById('fTag').value = '';
         document.getElementById('fScada').value = '';
@@ -672,7 +699,15 @@
 
         document.getElementById('formTitle').textContent = 'עריכת ' + item.type + ' ' + item.number;
         document.getElementById('editId').value = item.id;
-        document.getElementById('fType').value = item.type;
+        if (STANDARD_TYPES.includes(item.type)) {
+    document.getElementById('fType').value = item.type;
+    document.getElementById('fCustomType').value = '';
+} else {
+    document.getElementById('fType').value = 'custom';
+    document.getElementById('fCustomType').value = item.type || '';
+}
+toggleCustomType();
+        
         document.getElementById('fNumber').value = item.number;
         document.getElementById('fTag').value = item.tag || '';
         document.getElementById('fScada').value = item.scada_path || '';
@@ -711,7 +746,13 @@
 
     async function saveItem() {
         const id = document.getElementById('editId').value;
-        const type = document.getElementById('fType').value;
+        const rawType = document.getElementById('fType').value;
+const type = rawType === 'custom' ? document.getElementById('fCustomType').value.trim() : rawType;
+if (!type) {
+  alert('חובה להזין סוג ציוד');
+  return;
+}
+        
         const number = document.getElementById('fNumber').value.trim();
         const tag = document.getElementById('fTag').value.trim();
         const scada_path = document.getElementById('fScada').value.trim();
