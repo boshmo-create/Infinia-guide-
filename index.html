@@ -536,11 +536,12 @@
         }
     }
 
-    async function loadData() {
+    
+           async function loadData() {
         document.getElementById('syncStatus').textContent = 'מסנכרן...';
         const { data, error } = await db
             .from('equipment')
-            .select('id, type, number, tag, scada_path, location, tank_name')
+            .select('id, type, number, tag, scada_path, location, tank_name, has_photo')
             .limit(2000);
 
         if (error) {
@@ -638,9 +639,10 @@
                     <div class="info-cell"><span>מיקום בשטח:</span><strong>${escapeHtml(item.location) || '-'}</strong></div>
                     <div class="info-cell"><span>שם מיכל / מערכת:</span><strong dir="auto">${escapeHtml(item.tank_name) || '-'}</strong></div>
                 </div>
+                ${item.has_photo ? `
                 <div class="photo-wrap">
                     <button onclick="loadAndShowPhoto(${item.id}, this)" style="width:100%;padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#2563eb;font-weight:700;cursor:pointer;">📷 הצג תמונה</button>
-                </div>
+                </div>` : ''}
                 <div class="admin-actions">
                     <button class="btn-edit" onclick="editItem(${item.id})">✏️ ערוך</button>
                     <button class="btn-del" onclick="deleteItem(${item.id})">🗑️ מחק</button>
@@ -701,7 +703,7 @@
             document.getElementById('fCustomType').value = '';
         } else {
             document.getElementById('fType').value = 'custom';
-          document.getElementById('fCustomType').value = item.type || '';
+            document.getElementById('fCustomType').value = item.type || '';
         }
         toggleCustomType();
         document.getElementById('fNumber').value = item.number;
@@ -733,7 +735,8 @@
                     resolve(canvas.toDataURL('image/jpeg', 0.72));
                 };
                 img.src = e.target.result;
-            };
+         
+                };
             reader.readAsDataURL(file);
         });
     }
@@ -758,7 +761,8 @@
             scada_path: document.getElementById('fScada').value.trim(),
             location: document.getElementById('fLocation').value.trim(),
             tank_name: document.getElementById('fTank').value.trim(),
-            photo: photoData
+            photo: photoData,
+            has_photo: Boolean(photoData)
         };
 
         const result = id
@@ -784,4 +788,3 @@
 </script>
 </body>
 </html>
-
