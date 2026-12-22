@@ -390,8 +390,10 @@
 <header>
     <div class="header-top">
         <div class="title-wrap">
-            <h1>מדריך ציוד טכני</h1>
+                        <h1 id="appTitle">מדריך ציוד טכני</h1>
             <button class="admin-toggle" id="adminBtn" onclick="toggleAdmin()">🔒</button>
+            <button class="admin-toggle" id="langBtn" onclick="cycleLang()">עב</button>
+            
         </div>
         <button class="add-btn" onclick="openForm()">+ הוסף ציוד</button>
     </div>
@@ -488,14 +490,78 @@
         </div>
     </div>
 </div>
-
 <script>
     const SUPABASE_URL = 'https://bmlmmaxudnflwsgmzlzl.supabase.co';
-
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtbG1tYXh1ZG5mbHdzZ216bHpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTU1MjksImV4cCI6MjExMjU5MTUyOX0.iw1mZ6zM-qkCPQtzCRTEtpGjjSu6urTDpNTo5fNcXEI';
     const ADMIN_PIN = '3301';
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const I18N = {
+        he: {
+            dir: 'rtl', btn: 'עב', title: 'מדריך ציוד טכני', add: '+ הוסף ציוד',
+            search: 'חפש מספר (091), תג, מיכל או מיקום...', editMode: '🔓 מצב עריכה',
+            cats: { all: 'הכל', 'משאבה': 'משאבות', 'שסתום': 'שסתומים', 'מנוע': 'מנועים', 'מפוח': 'מפוחים', 'מד גובה': 'מדי גובה', 'מד זרימה': 'מדי זרימה', 'מד לחץ': 'מדי לחץ', 'מערבל': 'מערבלים', other: 'אחר' },
+            types: { 'משאבה': 'משאבה', 'שסתום': 'שסתום', 'מנוע': 'מנוע', 'מפוח': 'מפוח', 'מד גובה': 'מד גובה', 'מד זרימה': 'מד זרימה', 'מד לחץ': 'מד לחץ', 'מערבל': 'מערבל' },
+            scadaLbl: 'איפה לחפש במחשב (SCADA):', locLbl: 'מיקום בשטח:', tankLbl: 'שם מיכל / מערכת:',
+            showPhoto: '📷 הצג תמונה', loadingPhoto: '⏳ טוען תמונה...', noPhoto: 'אין תמונה שמורה',
+            editBtn: '✏️ ערוך', delBtn: '🗑️ מחק', loadMore: 'טען עוד',
+            showing: (v, t) => `מציג ${v} מתוך ${t} פריטים`, synced: (n) => `מעודכן ✓ (${n})`,
+            empty: 'המאגר עדיין ריק.', notFound: (q) => `לא נמצאו תוצאות עבור "${q}"`,
+            formNew: 'הוספת ציוד חדש', formEdit: 'עריכת', save: 'שמור', saving: 'שומר...', cancel: 'ביטול', closeImg: 'סגור תמונה',
+            lblType: 'סוג ציוד *', optCustom: 'אחר (הזנה ידנית)', phCustom: 'הזן סוג ציוד ידנית...',
+            lblNum: 'מספר קצר (לדוגמה: 091) *', lblTag: 'תג מלא במחשב (לדוגמה: MP 026.091)',
+            lblScada: 'איפה לחפש במחשב (מסלול SCADA)', lblLoc: 'מיקום בשטח (איפה נמצא פיזית)',
+            lblTank: 'שם מיכל / מערכת', lblPhoto: 'תמונה (אופציונלי)',
+            photoSaved: 'קיימת תמונה שמורה', photoNone: 'אין תמונה שמורה', photoCheck: 'בודק תמונה...',
+            pinPrompt: 'הכנס קוד גישה לעריכה:', pinErr: 'קוד שגוי', exitEdit: 'לצאת ממצב עריכה?',
+            errType: 'חובה להזין סוג ציוד', errNum: 'חובה להזין מספר ציוד', errSave: 'שגיאה בשמירה: ',
+            confirmDel: (s) => `למחוק לצמיתות את ${s}?`, errDel: 'שגיאה במחיקה'
+        },
+        ru: {
+            dir: 'ltr', btn: 'RU', title: 'Справочник оборудования', add: '+ Добавить',
+            search: 'Поиск номера (091), тега, бака или места...', editMode: '🔓 Редактирование',
+            cats: { all: 'Все', 'משאבה': 'Насосы', 'שסתום': 'Клапаны', 'מנוע': 'Моторы', 'מפוח': 'Воздуходувки', 'מד גובה': 'Уровнемеры', 'מד זרימה': 'Расходомеры', 'מד לחץ': 'Манометры', 'מערבל': 'Мешалки', other: 'Другое' },
+            types: { 'משאבה': 'Насос', 'שסתום': 'Клапан', 'מנוע': 'Мотор', 'מפוח': 'Воздуходувка', 'מד גובה': 'Уровнемер', 'מד זרימה': 'Расходомер', 'מד לחץ': 'Манометр', 'מערבל': 'Мешалка' },
+            scadaLbl: 'Где искать в компьютере (SCADA):', locLbl: 'Место в цеху:', tankLbl: 'Бак / система:',
+            showPhoto: '📷 Показать фото', loadingPhoto: '⏳ Загрузка фото...', noPhoto: 'Фото не сохранено',
+            editBtn: '✏️ Изменить', delBtn: '🗑️ Удалить', loadMore: 'Показать ещё',
+            showing: (v, t) => `Показано ${v} из ${t}`, synced: (n) => `Обновлено ✓ (${n})`,
+            empty: 'База пока пуста.', notFound: (q) => `Ничего не найдено по запросу "${q}"`,
+            formNew: 'Добавить оборудование', formEdit: 'Редактирование:', save: 'Сохранить', saving: 'Сохранение...', cancel: 'Отмена', closeImg: 'Закрыть фото',
+            lblType: 'Тип оборудования *', optCustom: 'Другое (ввести вручную)', phCustom: 'Введите тип вручную...',
+            lblNum: 'Короткий номер (напр. 091) *', lblTag: 'Полный тег в SCADA (напр. MP 026.091)',
+            lblScada: 'Путь в компьютере (SCADA)', lblLoc: 'Физическое место в цеху',
+            lblTank: 'Название бака / системы', lblPhoto: 'Фото (необязательно)',
+            photoSaved: 'Есть сохранённое фото', photoNone: 'Фото отсутствует', photoCheck: 'Проверка фото...',
+            pinPrompt: 'Введите код доступа:', pinErr: 'Неверный код', exitEdit: 'Выйти из режима редактирования?',
+            errType: 'Укажите тип оборудования', errNum: 'Укажите номер оборудования', errSave: 'Ошибка сохранения: ',
+            confirmDel: (s) => `Удалить навсегда ${s}?`, errDel: 'Ошибка удаления'
+        },
+        ar: {
+            dir: 'rtl', btn: 'عربي', title: 'دليل المعدات الفنية', add: '+ إضافة معدة',
+            search: 'ابحث عن رقم (091)، رمز، خزان أو موقع...', editMode: '🔓 وضع التعديل',
+            cats: { all: 'الكل', 'משאבה': 'مضخات', 'שסתום': 'صمامات', 'מנוע': 'محركات', 'מפוח': 'منافيخ', 'מד גובה': 'مقاييس مستوى', 'מד זרימה': 'مقاييس تدفق', 'מד לחץ': 'مقاييس ضغط', 'מערבל': 'خلاطات', other: 'أخرى' },
+            types: { 'משאבה': 'مضخة', 'שסתום': 'صمام', 'מנוע': 'محرك', 'מפוח': 'منفاخ', 'מד גובה': 'مقياس مستوى', 'מד זרימה': 'مقياس تدفق', 'מד לחץ': 'مقياس ضغط', 'מערבל': 'خلاط' },
+            scadaLbl: 'أين تبحث في الكمبيوتر (SCADA):', locLbl: 'الموقع في الميدان:', tankLbl: 'اسم الخزان / النظام:',
+            showPhoto: '📷 عرض الصورة', loadingPhoto: '⏳ جاري التحميل...', noPhoto: 'لا توجد صورة محفوظة',
+            editBtn: '✏️ تعديل', delBtn: '🗑️ حذف', loadMore: 'تحميل المزيد',
+            showing: (v, t) => `عرض ${v} من ${t}`, synced: (n) => `محدّث ✓ (${n})`,
+            empty: 'قاعدة البيانات فارغة.', notFound: (q) => `لا توجد نتائج لـ "${q}"`,
+            formNew: 'إضافة معدة جديدة', formEdit: 'تعديل', save: 'حفظ', saving: 'جاري الحفظ...', cancel: 'إلغاء', closeImg: 'إغلاق الصورة',
+            lblType: 'نوع المعدة *', optCustom: 'أخرى (إدخال يدوي)', phCustom: 'أدخل نوع المعدة يدوياً...',
+            lblNum: 'رقم مختصر (مثال: 091) *', lblTag: 'الرمز الكامل في الكمبيوتر (MP 026.091)',
+            lblScada: 'مسار البحث في الكمبيوتر (SCADA)', lblLoc: 'الموقع الفعلي في المصنع',
+            lblTank: 'اسم الخزان / النظام', lblPhoto: 'صورة (اختياري)',
+            photoSaved: 'توجد صورة محفوظة', photoNone: 'لا توجد صورة محفوظة', photoCheck: 'فحص الصورة...',
+            pinPrompt: 'أدخل رمز التعديل:', pinErr: 'رمز خاطئ', exitEdit: 'الخروج من وضع التعديل؟',
+            errType: 'يجب إدخال نوع المعدة', errNum: 'يجب إدخال رقم المعدة', errSave: 'خطأ في الحفظ: ',
+            confirmDel: (s) => `حذف ${s} نهائياً؟`, errDel: 'خطأ في الحذف'
+        }
+    };
+
+    let currentLang = localStorage.getItem('eq_lang') || 'he';
+    const t = () => I18N[currentLang] || I18N.he;
 
     let allItems = [];
     let photoCache = {};
@@ -504,13 +570,55 @@
     let existingPhoto = '';
     let displayLimit = 80;
 
+    function applyLanguage() {
+        const L = t();
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = L.dir;
+        document.getElementById('langBtn').textContent = L.btn;
+        document.getElementById('appTitle').textContent = L.title;
+        document.querySelector('.add-btn').textContent = L.add;
+        document.getElementById('searchInput').placeholder = L.search;
+        document.querySelector('.modal-close').textContent = L.closeImg;
+        document.getElementById('saveBtn').textContent = L.save;
+        document.querySelector('.btn-cancel').textContent = L.cancel;
+        document.getElementById('fCustomType').placeholder = L.phCustom;
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            const c = btn.dataset.cat;
+            if (L.cats[c]) btn.textContent = L.cats[c];
+        });
+
+        const labels = document.querySelectorAll('#formModal .form-group label');
+        const labelKeys = ['lblType', 'lblNum', 'lblTag', 'lblScada', 'lblLoc', 'lblTank', 'lblPhoto'];
+        labels.forEach((el, idx) => { if (labelKeys[idx]) el.textContent = L[labelKeys[idx]]; });
+
+        const fType = document.getElementById('fType');
+        Array.from(fType.options).forEach(opt => {
+            if (opt.value === 'custom') opt.textContent = L.optCustom;
+            else if (L.types[opt.value]) opt.textContent = L.types[opt.value];
+        });
+
+        checkAdminState();
+        if (allItems.length > 0) {
+            document.getElementById('syncStatus').textContent = L.synced(allItems.length);
+            renderCards();
+        }
+    }
+
+    function cycleLang() {
+        const order = ['he', 'ru', 'ar'];
+        currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
+        localStorage.setItem('eq_lang', currentLang);
+        applyLanguage();
+    }
+
     function checkAdminState() {
         const isAdmin = localStorage.getItem('eq_admin_unlocked') === 'true';
         const btn = document.getElementById('adminBtn');
         if (isAdmin) {
             document.body.classList.add('is-admin');
             btn.classList.add('unlocked');
-            btn.textContent = '🔓 מצב עריכה';
+            btn.textContent = t().editMode;
         } else {
             document.body.classList.remove('is-admin');
             btn.classList.remove('unlocked');
@@ -521,37 +629,34 @@
     function toggleAdmin() {
         const isAdmin = localStorage.getItem('eq_admin_unlocked') === 'true';
         if (isAdmin) {
-            if (confirm('לצאת ממצב עריכה?')) {
+            if (confirm(t().exitEdit)) {
                 localStorage.removeItem('eq_admin_unlocked');
                 checkAdminState();
             }
         } else {
-            const pin = prompt('הכנס קוד גישה לעריכה:');
+            const pin = prompt(t().pinPrompt);
             if (pin === ADMIN_PIN) {
                 localStorage.setItem('eq_admin_unlocked', 'true');
                 checkAdminState();
             } else if (pin !== null) {
-                alert('קוד שגוי');
+                alert(t().pinErr);
             }
         }
     }
 
-    
-           async function loadData() {
-        document.getElementById('syncStatus').textContent = 'מסנכרן...';
+    async function loadData() {
         const { data, error } = await db
             .from('equipment')
             .select('id, type, number, tag, scada_path, location, tank_name, has_photo')
             .limit(2000);
 
         if (error) {
-            document.getElementById('cardsContainer').innerHTML = '<div class="empty-state">שגיאה בטעינת נתונים: ' + error.message + '</div>';
-            document.getElementById('syncStatus').textContent = 'שגיאה';
+            document.getElementById('cardsContainer').innerHTML = '<div class="empty-state">Error: ' + error.message + '</div>';
             return;
         }
 
         allItems = (data || []).sort((a, b) => (b.id || 0) - (a.id || 0));
-        document.getElementById('syncStatus').textContent = 'מעודכן ✓ (' + allItems.length + ')';
+        document.getElementById('syncStatus').textContent = t().synced(allItems.length);
         updateSuggestions();
         renderCards();
     }
@@ -566,16 +671,15 @@
 
     async function loadAndShowPhoto(id, btn) {
         if (photoCache[id]) { openImgModal(photoCache[id]); return; }
-        const orig = btn.textContent;
         btn.disabled = true;
-        btn.textContent = '⏳ טוען תמונה...';
+        btn.textContent = t().loadingPhoto;
         const photo = await fetchPhotoById(id);
         btn.disabled = false;
         if (photo) {
-            btn.textContent = orig;
+            btn.textContent = t().showPhoto;
             openImgModal(photo);
         } else {
-            btn.textContent = 'אין תמונה שמורה';
+            btn.textContent = t().noPhoto;
             btn.style.color = '#64748b';
         }
     }
@@ -597,7 +701,12 @@
         document.getElementById('fCustomType').style.display = document.getElementById('fType').value === 'custom' ? 'block' : 'none';
     }
 
+    function displayType(rawType) {
+        return t().types[rawType] || rawType || '';
+    }
+
     function renderCards() {
+        const L = t();
         const q = searchQuery.trim().toLowerCase();
         const container = document.getElementById('cardsContainer');
 
@@ -605,9 +714,11 @@
             const matchCat = currentCat === 'all' || (currentCat === 'other' ? !STANDARD_TYPES.includes(item.type) : item.type === currentCat);
             if (!matchCat) return false;
             if (!q) return true;
+            const trType = displayType(item.type).toLowerCase();
             return (item.number && item.number.toLowerCase().includes(q)) ||
                    (item.tag && item.tag.toLowerCase().includes(q)) ||
                    (item.type && item.type.toLowerCase().includes(q)) ||
+                   trType.includes(q) ||
                    (item.location && item.location.toLowerCase().includes(q)) ||
                    (item.tank_name && item.tank_name.toLowerCase().includes(q)) ||
                    (item.scada_path && item.scada_path.toLowerCase().includes(q));
@@ -619,10 +730,10 @@
         });
 
         const visible = q ? filtered : filtered.slice(0, displayLimit);
-        document.getElementById('resultsCount').textContent = 'מציג ' + visible.length + ' מתוך ' + filtered.length + ' פריטים';
+        document.getElementById('resultsCount').textContent = L.showing(visible.length, filtered.length);
 
         if (filtered.length === 0) {
-            container.innerHTML = '<div class="empty-state">' + (allItems.length === 0 ? 'המאגר עדיין ריק.' : 'לא נמצאו תוצאות עבור "' + escapeHtml(searchQuery) + '"') + '</div>';
+            container.innerHTML = '<div class="empty-state">' + (allItems.length === 0 ? L.empty : L.notFound(escapeHtml(searchQuery))) + '</div>';
             return;
         }
 
@@ -630,28 +741,28 @@
             <div class="card">
                 <div class="card-top">
                     <div class="main-id">
-                        <span class="eq-title">${escapeHtml(item.type)} ${escapeHtml(item.number)}</span>
+                        <span class="eq-title">${escapeHtml(displayType(item.type))} ${escapeHtml(item.number)}</span>
                         ${item.tag ? `<span class="eq-tag">${escapeHtml(item.tag)}</span>` : ''}
                     </div>
                 </div>
-                ${item.scada_path ? `<div class="scada-box"><div class="scada-label">איפה לחפש במחשב (SCADA):</div><div class="scada-path">${escapeHtml(item.scada_path)}</div></div>` : ''}
+                ${item.scada_path ? `<div class="scada-box"><div class="scada-label">${L.scadaLbl}</div><div class="scada-path" style="text-align:${L.dir === 'rtl' ? 'right' : 'left'}">${escapeHtml(item.scada_path)}</div></div>` : ''}
                 <div class="info-grid">
-                    <div class="info-cell"><span>מיקום בשטח:</span><strong>${escapeHtml(item.location) || '-'}</strong></div>
-                    <div class="info-cell"><span>שם מיכל / מערכת:</span><strong dir="auto">${escapeHtml(item.tank_name) || '-'}</strong></div>
+                    <div class="info-cell"><span>${L.locLbl}</span><strong>${escapeHtml(item.location) || '-'}</strong></div>
+                    <div class="info-cell"><span>${L.tankLbl}</span><strong dir="auto">${escapeHtml(item.tank_name) || '-'}</strong></div>
                 </div>
                 ${item.has_photo ? `
                 <div class="photo-wrap">
-                    <button onclick="loadAndShowPhoto(${item.id}, this)" style="width:100%;padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#2563eb;font-weight:700;cursor:pointer;">📷 הצג תמונה</button>
+                    <button onclick="loadAndShowPhoto(${item.id}, this)" style="width:100%;padding:9px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#2563eb;font-weight:700;cursor:pointer;">${L.showPhoto}</button>
                 </div>` : ''}
                 <div class="admin-actions">
-                    <button class="btn-edit" onclick="editItem(${item.id})">✏️ ערוך</button>
-                    <button class="btn-del" onclick="deleteItem(${item.id})">🗑️ מחק</button>
+                    <button class="btn-edit" onclick="editItem(${item.id})">${L.editBtn}</button>
+                    <button class="btn-del" onclick="deleteItem(${item.id})">${L.delBtn}</button>
                 </div>
             </div>
         `).join('');
 
         if (!q && filtered.length > displayLimit) {
-            html += `<button onclick="displayLimit+=80;renderCards()" style="width:100%;padding:12px;background:white;border:1px solid #e2e8f0;border-radius:12px;font-weight:700;color:#2563eb;cursor:pointer;">טען עוד (${filtered.length - displayLimit})</button>`;
+            html += `<button onclick="displayLimit+=80;renderCards()" style="width:100%;padding:12px;background:white;border:1px solid #e2e8f0;border-radius:12px;font-weight:700;color:#2563eb;cursor:pointer;">${L.loadMore} (${filtered.length - displayLimit})</button>`;
         }
         container.innerHTML = html;
     }
@@ -682,7 +793,7 @@
     function closeImgModal() { document.getElementById('imgModal').style.display = 'none'; }
 
     function openForm() {
-        document.getElementById('formTitle').textContent = 'הוספת ציוד חדש';
+        document.getElementById('formTitle').textContent = t().formNew;
         document.getElementById('editId').value = '';
         document.getElementById('fType').value = 'משאבה';
         document.getElementById('fCustomType').value = '';
@@ -696,7 +807,7 @@
     async function editItem(id) {
         const item = allItems.find(i => i.id === id);
         if (!item) return;
-        document.getElementById('formTitle').textContent = 'עריכת ' + item.type + ' ' + item.number;
+        document.getElementById('formTitle').textContent = t().formEdit + ' ' + displayType(item.type) + ' ' + item.number;
         document.getElementById('editId').value = item.id;
         if (STANDARD_TYPES.includes(item.type)) {
             document.getElementById('fType').value = item.type;
@@ -713,10 +824,10 @@
         document.getElementById('fTank').value = item.tank_name || '';
         document.getElementById('fPhoto').value = '';
         existingPhoto = '';
-        document.getElementById('currentPhotoNote').textContent = 'בודק תמונה...';
+        document.getElementById('currentPhotoNote').textContent = t().photoCheck;
         document.getElementById('formModal').style.display = 'flex';
         existingPhoto = await fetchPhotoById(id);
-        document.getElementById('currentPhotoNote').textContent = existingPhoto ? 'קיימת תמונה שמורה' : 'אין תמונה שמורה';
+        document.getElementById('currentPhotoNote').textContent = existingPhoto ? t().photoSaved : t().photoNone;
     }
 
     function closeForm() { document.getElementById('formModal').style.display = 'none'; }
@@ -735,22 +846,22 @@
                     resolve(canvas.toDataURL('image/jpeg', 0.72));
                 };
                 img.src = e.target.result;
-         
-                };
+            };
             reader.readAsDataURL(file);
         });
     }
 
     async function saveItem() {
+        const L = t();
         const id = document.getElementById('editId').value;
         const rawType = document.getElementById('fType').value;
         const type = rawType === 'custom' ? document.getElementById('fCustomType').value.trim() : rawType;
-        if (!type) { alert('חובה להזין סוג ציוד'); return; }
+        if (!type) { alert(L.errType); return; }
         const number = document.getElementById('fNumber').value.trim();
-        if (!number) { alert('חובה להזין מספר ציוד'); return; }
+        if (!number) { alert(L.errNum); return; }
 
         const saveBtn = document.getElementById('saveBtn');
-        saveBtn.disabled = true; saveBtn.textContent = 'שומר...';
+        saveBtn.disabled = true; saveBtn.textContent = L.saving;
 
         const fileInput = document.getElementById('fPhoto');
         let photoData = (fileInput.files && fileInput.files.item(0)) ? await compressImage(fileInput.files.item(0)) : existingPhoto;
@@ -769,22 +880,25 @@
             ? await db.from('equipment').update(payload).eq('id', Number(id))
             : await db.from('equipment').insert([payload]);
 
-        saveBtn.disabled = false; saveBtn.textContent = 'שמור';
-        if (result.error) { alert('שגיאה בשמירה: ' + result.error.message); return; }
+        saveBtn.disabled = false; saveBtn.textContent = L.save;
+        if (result.error) { alert(L.errSave + result.error.message); return; }
         if (id) photoCache[Number(id)] = photoData;
         closeForm(); loadData();
     }
 
     async function deleteItem(id) {
         const item = allItems.find(i => i.id === id);
-        if (!confirm('למחוק לצמיתות את ' + (item ? item.type + ' ' + item.number : 'פריט זה') + '?')) return;
+        const label = item ? (displayType(item.type) + ' ' + item.number) : '';
+        if (!confirm(t().confirmDel(label))) return;
         const { error } = await db.from('equipment').delete().eq('id', id);
-        if (error) { alert('שגיאה במחיקה'); return; }
+        if (error) { alert(t().errDel); return; }
         delete photoCache[id]; loadData();
     }
 
-    checkAdminState();
+    applyLanguage();
     loadData();
 </script>
 </body>
 </html>
+
+        
